@@ -1,0 +1,6 @@
+{
+  "name": "Shorts Maker AI",
+  "description": "Ottimizzatore e creatore di Shorts YouTube sotto i 40 secondi. Include un editor video avanzato con testi, musica, effetti, transizioni, doppiaggio AI con sintesi vocale ed esportazione dinamica.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
