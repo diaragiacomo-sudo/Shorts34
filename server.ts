@@ -13,11 +13,8 @@ const ai = new GoogleGenAI({
   }
 });
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
-
-  app.use(express.json({ limit: '50mb' }));
+const app = express();
+app.use(express.json({ limit: '50mb' }));
 
   // API Routes
   app.get("/api/health", (req, res) => {
@@ -280,24 +277,32 @@ Adatta il tono e i contenuti se l'utente ha fornito un documento, parsandolo in 
     }
   });
 
-  // Vite Integration
-  if (process.env.NODE_ENV !== "production") {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: "spa",
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+  // Vite Integration & Standalone Server Startup
+  async function initViteAndStart() {
+    const PORT = 3000;
+
+    // Only set up Vite and app.listen when not running in Vercel Serverless environment
+    if (!process.env.VERCEL) {
+      if (process.env.NODE_ENV !== "production") {
+        const vite = await createViteServer({
+          server: { middlewareMode: true },
+          appType: "spa",
+        });
+        app.use(vite.middlewares);
+      } else {
+        const distPath = path.join(process.cwd(), 'dist');
+        app.use(express.static(distPath));
+        app.get('*', (req, res) => {
+          res.sendFile(path.join(distPath, 'index.html'));
+        });
+      }
+
+      app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server avviato su http://0.0.0.0:${PORT}`);
+      });
+    }
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Server avviato su http://0.0.0.0:${PORT}`);
-  });
-}
+  initViteAndStart();
 
-startServer();
+export default app;
